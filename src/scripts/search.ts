@@ -4,12 +4,28 @@ import {
   recipeSearchOptions,
   searchIndexOptions,
   type SearchDocument,
-  type SearchFilters,
   type StoredSearchResult,
 } from '../lib/search';
+import {
+  parseSearchParams,
+  planSearchUpdate,
+  type SearchAction,
+  type SearchState,
+} from '../lib/search-params';
 
 const RESULT_LIMIT = 20;
 const DEBOUNCE_MS = 160;
+
+async function loadIndex(): Promise<MiniSearch<SearchDocument>> {
+  const response = await fetch('/search/index.json', {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout?.(20_000),
+  });
+  if (!response.ok) throw new Error(`Search index request failed (${response.status}).`);
+  const index = MiniSearch.loadJSON<SearchDocument>(await response.text(), searchIndexOptions);
+  if (index.documentCount < 1) throw new Error('Search index is empty.');
+  return index;
+}
 
 function initializeRecipeSearch(): void {
   const form = document.querySelector<HTMLFormElement>('[data-recipe-search]');
@@ -19,73 +35,44 @@ function initializeRecipeSearch(): void {
   const favoriteInput = form.querySelector<HTMLInputElement>('[data-search-favorite]');
   const categoryInputs = [...form.querySelectorAll<HTMLInputElement>('[data-search-category]')];
   const tagInputs = [...form.querySelectorAll<HTMLInputElement>('[data-search-tag]')];
+  const reset = form.querySelector<HTMLButtonElement>('button[type="reset"]');
   const status = document.querySelector<HTMLElement>('[data-search-status]');
+  const recovery = document.querySelector<HTMLElement>('[data-search-recovery]');
   const help = document.querySelector<HTMLElement>('[data-search-help]');
   const resultList = document.querySelector<HTMLOListElement>('[data-search-results]');
 
-  if (!queryInput || !favoriteInput || !status || !help || !resultList) return;
+  if (!queryInput || !favoriteInput || !reset || !status || !recovery || !help || !resultList) return;
 
-  let indexPromise: Promise<MiniSearch<SearchDocument>> | undefined;
+  const choices = {
+    categories: categoryInputs.map(({ value }) => value),
+    tags: tagInputs.map(({ value }) => value),
+  };
+  let index: MiniSearch<SearchDocument> | undefined;
+  let pendingIndex: Promise<MiniSearch<SearchDocument>> | undefined;
   let debounceTimer: number | undefined;
   let requestSequence = 0;
+  let editingQuery = false;
 
-  const loadIndex = (): Promise<MiniSearch<SearchDocument>> => {
-    indexPromise ??= fetch('/search/index.json', { headers: { Accept: 'application/json' } })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`Search index request failed (${response.status}).`);
-        const index = MiniSearch.loadJSON<SearchDocument>(await response.text(), searchIndexOptions);
-        if (index.documentCount < 1) throw new Error('Search index is empty.');
-        return index;
-      })
-      .catch((error: unknown) => {
-        indexPromise = undefined;
-        throw error;
-      });
-
-    return indexPromise;
-  };
-
-  const readFilters = (): SearchFilters => ({
+  const readControls = (): SearchState => ({
+    query: queryInput.value.trim(),
     favorite: favoriteInput.checked,
     categories: categoryInputs.filter(({ checked }) => checked).map(({ value }) => value),
     tags: tagInputs.filter(({ checked }) => checked).map(({ value }) => value),
   });
 
-  const hasFilters = (filters: SearchFilters): boolean =>
-    filters.favorite || filters.categories.length > 0 || filters.tags.length > 0;
-
-  const syncUrl = (): void => {
-    const url = new URL(window.location.href);
-    const query = queryInput.value.trim();
-    const filters = readFilters();
-
-    url.searchParams.delete('q');
-    url.searchParams.delete('favorite');
-    url.searchParams.delete('category');
-    url.searchParams.delete('tag');
-
-    if (query) url.searchParams.set('q', query);
-    if (filters.favorite) url.searchParams.set('favorite', 'true');
-    for (const category of filters.categories) url.searchParams.append('category', category);
-    for (const tag of filters.tags) url.searchParams.append('tag', tag);
-
-    window.history.replaceState(null, '', url);
+  const restoreControls = (params: URLSearchParams): void => {
+    const state = parseSearchParams(params, choices);
+    queryInput.value = state.query;
+    favoriteInput.checked = state.favorite;
+    for (const input of categoryInputs) input.checked = state.categories.includes(input.value);
+    for (const input of tagInputs) input.checked = state.tags.includes(input.value);
   };
 
-  const restoreControls = (): void => {
-    const parameters = new URLSearchParams(window.location.search);
-    const selectedCategories = new Set(parameters.getAll('category'));
-    const selectedTags = new Set(parameters.getAll('tag'));
-
-    queryInput.value = parameters.get('q') ?? '';
-    favoriteInput.checked = parameters.has('favorite') && parameters.get('favorite') !== 'false';
-    for (const input of categoryInputs) input.checked = selectedCategories.has(input.value);
-    for (const input of tagInputs) input.checked = selectedTags.has(input.value);
-  };
-
-  const setStatus = (message: string, isError = false): void => {
-    status.textContent = message;
-    status.classList.toggle('search-status--error', isError);
+  const setStatus = (message: string, kind: 'ready' | 'loading' | 'error' = 'ready'): void => {
+    if (status.textContent?.trim() !== message) status.textContent = message;
+    status.classList.toggle('search-status--error', kind === 'error');
+    recovery.hidden = kind !== 'error';
+    resultList.setAttribute('aria-busy', String(kind === 'loading'));
   };
 
   const showEmptyState = (): void => {
@@ -146,35 +133,29 @@ function initializeRecipeSearch(): void {
 
     resultList.replaceChildren(fragment);
     resultList.hidden = false;
-    help.hidden = true;
   };
 
-  const runSearch = async (): Promise<void> => {
-    const sequence = ++requestSequence;
-    const query = queryInput.value.trim();
-    const filters = readFilters();
-
-    if (!query && !hasFilters(filters)) {
-      showEmptyState();
-      return;
-    }
-
-    resultList.hidden = true;
+  const runSearch = async (state: SearchState, sequence: number): Promise<void> => {
     help.hidden = true;
-    setStatus('Loading recipe search…');
-
     try {
-      const index = await loadIndex();
-      if (sequence !== requestSequence) return;
+      if (!index) {
+        setStatus('Loading recipe search…', 'loading');
+        resultList.hidden = false;
+        pendingIndex ??= loadIndex().finally(() => {
+          pendingIndex = undefined;
+        });
+        index = await pendingIndex;
+        if (sequence !== requestSequence) return;
+      }
 
       const filter = (candidate: SearchResult) => {
         const storedResult = candidate as StoredSearchResult;
         assertStoredResult(storedResult);
-        return matchesSearchFilters(storedResult, filters);
+        return matchesSearchFilters(storedResult, state);
       };
       const matches = (
-        query
-          ? index.search(query, { ...recipeSearchOptions, filter })
+        state.query
+          ? index.search(state.query, { ...recipeSearchOptions, filter })
           : index.search(MiniSearch.wildcard, { filter })
       ) as StoredSearchResult[];
       const visibleResults = matches.slice(0, RESULT_LIMIT);
@@ -182,7 +163,6 @@ function initializeRecipeSearch(): void {
       if (visibleResults.length === 0) {
         resultList.replaceChildren();
         resultList.hidden = true;
-        help.hidden = true;
         setStatus('No recipes matched. Try another spelling or remove a filter.');
         return;
       }
@@ -197,45 +177,70 @@ function initializeRecipeSearch(): void {
     } catch (error: unknown) {
       if (sequence !== requestSequence) return;
       console.error('Recipe search failed.', error);
+      index = undefined;
       resultList.replaceChildren();
       resultList.hidden = true;
-      help.hidden = true;
-      setStatus('Search could not be loaded. Refresh the page or browse all recipes instead.', true);
+      setStatus('Search could not be loaded. Try again or browse all recipes.', 'error');
     }
   };
 
-  const scheduleSearch = (): void => {
+  const updateSearch = (source: SearchAction): void => {
     window.clearTimeout(debounceTimer);
-    debounceTimer = window.setTimeout(() => void runSearch(), DEBOUNCE_MS);
+    const sequence = ++requestSequence;
+    const state = readControls();
+    const empty = !state.query && !state.favorite && !state.categories.length && !state.tags.length;
+    reset.disabled = empty && !queryInput.value;
+
+    if (source === 'change' || source === 'restore') {
+      for (const group of form.querySelectorAll('details')) {
+        const label = group.querySelector('[data-filter-count]');
+        const count = group.querySelectorAll('input:checked').length;
+        if (label) label.textContent = count ? ` (${count} selected)` : '';
+      }
+    }
+
+    const run = (): void => {
+      const update = planSearchUpdate(window.location.href, state, source, editingQuery);
+      editingQuery = update.editing;
+      if (update.method) window.history[update.method](window.history.state, '', update.url);
+      if (empty) showEmptyState();
+      else void runSearch(state, sequence);
+    };
+    if (source === 'typing') debounceTimer = window.setTimeout(run, DEBOUNCE_MS);
+    else run();
   };
 
   queryInput.addEventListener('input', () => {
-    requestSequence += 1;
-    syncUrl();
-    scheduleSearch();
+    updateSearch(queryInput.value.trim() ? 'typing' : 'change');
   });
 
-  form.addEventListener('change', () => {
-    syncUrl();
-    window.clearTimeout(debounceTimer);
-    void runSearch();
+  form.addEventListener('change', (event) => {
+    if (event.target !== queryInput) updateSearch('change');
   });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    syncUrl();
-    window.clearTimeout(debounceTimer);
-    void runSearch();
+    if (recovery.contains(event.submitter)) queryInput.focus();
+    updateSearch('submit');
   });
 
-  window.addEventListener('popstate', () => {
-    restoreControls();
-    window.clearTimeout(debounceTimer);
-    void runSearch();
+  form.addEventListener('reset', (event) => {
+    event.preventDefault();
+    restoreControls(new URLSearchParams());
+    for (const group of form.querySelectorAll('details')) group.open = false;
+    updateSearch('change');
+    queryInput.focus();
   });
 
-  restoreControls();
-  void runSearch();
+  const restore = (): void => {
+    restoreControls(new URLSearchParams(window.location.search));
+    updateSearch('restore');
+  };
+  window.addEventListener('popstate', restore);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) restore();
+  });
+  restore();
 }
 
 function createMetadata(result: StoredSearchResult): HTMLDListElement | undefined {

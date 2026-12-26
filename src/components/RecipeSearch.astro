@@ -16,6 +16,7 @@ const { categories, tags } = Astro.props;
   </header>
 
   <SearchForm id="recipe-search" variant="page" interactive>
+    <p id="recipe-search-hint" class="visually-hidden">Results update as you type or change a filter.</p>
     <fieldset class="search-filters">
       <legend>Filter results</legend>
 
@@ -26,7 +27,7 @@ const { categories, tags } = Astro.props;
 
       {categories.length > 0 && (
         <details class="filter-group">
-          <summary>Categories</summary>
+          <summary>Categories<span data-filter-count></span></summary>
           <div class="filter-options">
             {categories.map((category) => (
               <label class="filter-option">
@@ -40,7 +41,7 @@ const { categories, tags } = Astro.props;
 
       {tags.length > 0 && (
         <details class="filter-group">
-          <summary>Tags</summary>
+          <summary>Tags<span data-filter-count></span></summary>
           <div class="filter-options">
             {tags.map((tag) => (
               <label class="filter-option">
@@ -51,11 +52,18 @@ const { categories, tags } = Astro.props;
           </div>
         </details>
       )}
+      <button class="search-action" type="reset" aria-label="Clear all search terms and filters">
+        Clear all
+      </button>
     </fieldset>
   </SearchForm>
 
-  <p class="search-status" role="status" aria-live="polite" data-search-status>
+  <p class="search-status" role="status" aria-live="polite" aria-atomic="true" data-search-status>
     Enter a search or choose a filter to find a recipe.
+  </p>
+  <p class="search-recovery" data-search-recovery hidden>
+    <button class="search-action" type="submit" form="recipe-search">Try again</button>
+    <a href="/">Browse all recipes</a>
   </p>
 
   <div class="search-help" data-search-help>
@@ -63,7 +71,7 @@ const { categories, tags } = Astro.props;
     <p>Search is typo tolerant, so close spellings work too. You can also browse favorites, categories, or tags without entering text.</p>
   </div>
 
-  <ol class="search-results" data-search-results hidden aria-label="Recipe search results"></ol>
+  <ol id="recipe-search-results" class="search-results" data-search-results hidden aria-label="Recipe search results"></ol>
 
   <noscript>
     <p class="search-message search-message--error">
