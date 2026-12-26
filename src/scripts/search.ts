@@ -19,11 +19,13 @@ const DEBOUNCE_MS = 160;
 async function loadIndex(): Promise<MiniSearch<SearchDocument>> {
   const response = await fetch('/search/index.json', {
     headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout?.(20_000),
+    signal: globalThis.AbortSignal?.timeout?.(20_000),
   });
   if (!response.ok) throw new Error(`Search index request failed (${response.status}).`);
   const index = MiniSearch.loadJSON<SearchDocument>(await response.text(), searchIndexOptions);
-  if (index.documentCount < 1) throw new Error('Search index is empty.');
+  if (!Number.isSafeInteger(index.documentCount) || index.documentCount < 1) {
+    throw new Error('Search index is empty or malformed.');
+  }
   return index;
 }
 

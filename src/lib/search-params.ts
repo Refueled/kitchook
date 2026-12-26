@@ -49,10 +49,11 @@ export function planSearchUpdate(
   editing: boolean,
 ) {
   const url = action === 'restore' ? undefined : buildSearchUrl(href, state);
-  if (!url || url.href === href) return { editing: editing && action === 'typing' };
+  const changed = url !== undefined && url.href !== href;
+  const method = editing && action !== 'change' ? 'replaceState' : 'pushState';
   return {
     url,
-    method: editing && action !== 'change' ? 'replaceState' : 'pushState',
-    editing: action === 'typing',
+    method: changed ? method : undefined,
+    editing: action === 'typing' && (editing || changed),
   } as const;
 }

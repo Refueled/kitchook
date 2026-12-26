@@ -71,7 +71,14 @@ const { categories, tags } = Astro.props;
     <p>Search is typo tolerant, so close spellings work too. You can also browse favorites, categories, or tags without entering text.</p>
   </div>
 
-  <ol id="recipe-search-results" class="search-results" data-search-results hidden aria-label="Recipe search results"></ol>
+  <ol
+    id="recipe-search-results"
+    class="search-results"
+    role="list"
+    aria-label="Recipe search results"
+    data-search-results
+    hidden
+  ></ol>
 
   <noscript>
     <p class="search-message search-message--error">

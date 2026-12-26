@@ -10,7 +10,9 @@ const empty = { query: '', favorite: false, categories: [], tags: [] };
 const parse = (search) => parseSearchParams(new URLSearchParams(search), choices);
 
 test('favorites require an explicit positive value, not just a parameter', () => {
-  const negative = ['', 'favorite', 'favorite=', 'favorite=0', 'favorite=FALSE', 'favorite=no', 'favorite=typo'];
+  const negative = [
+    '', 'favorite', 'favorite=', 'favorite=0', 'favorite=FALSE', 'favorite=no', 'favorite=typo',
+  ];
   for (const search of negative) {
     assert.deepEqual(parse(search), empty, search);
   }
@@ -23,7 +25,7 @@ test('favorites require an explicit positive value, not just a parameter', () =>
 test('repeated filters select only available values, once each, in form order', () => {
   const state = parse(
     '?q=++rice+soup+&q=ignored&category=Tea+%26+coffee&category=Dinner&category=Dinner' +
-    '&category=retired&tag=+cheese+&tag=Cheese&tag=&tag=Dinner&tag=cheese',
+      '&category=retired&tag=+cheese+&tag=Cheese&tag=&tag=Dinner&tag=cheese',
   );
   assert.deepEqual(state, {
     query: 'rice soup',
@@ -76,12 +78,14 @@ test('typing preserves the previous search without leaving partial queries in hi
 
 test('filters and reset create history entries, but restoring Back or Forward never writes one', () => {
   const initial = 'https://example.test/search/?q=rice';
-  const filtered = planSearchUpdate(initial, { ...empty, query: 'rice', favorite: true }, 'change', true);
+  const favorite = { ...empty, query: 'rice', favorite: true };
+  const filtered = planSearchUpdate(initial, favorite, 'change', true);
   assert.equal(filtered.method, 'pushState');
   const reset = planSearchUpdate(filtered.url.href, empty, 'change', filtered.editing);
   assert.equal(reset.method, 'pushState');
   assert.equal(reset.url.search, '');
-  const restored = planSearchUpdate(initial, parse('?q=rice'), 'restore', true);
+  const oldLink = new URL('https://example.test/search/?q=+rice+&tag=retired');
+  const restored = planSearchUpdate(oldLink.href, parse(oldLink.search), 'restore', true);
   assert.equal(restored.method, undefined);
   assert.equal(restored.editing, false);
 });
