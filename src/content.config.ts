@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   recipeFrontmatterFields,
   isValidRecipeSlug,
@@ -10,7 +11,7 @@ import { getContentDirectory } from './lib/instance-config';
 
 const recipes = defineCollection({
   loader: glob({
-    base: resolve(getContentDirectory(), 'recipes'),
+    base: pathToFileURL(resolve(getContentDirectory(), 'recipes')),
     pattern: '*/recipe.md',
     generateId: ({ entry }) => {
       const parts = entry.split('/');

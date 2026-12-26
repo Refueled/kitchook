@@ -7,14 +7,15 @@ interface Props {
   title: string;
   description: string;
   mainClass?: string;
+  noindex?: boolean;
   showHeaderSearch?: boolean;
 }
 
-const { title, description, mainClass, showHeaderSearch = false } = Astro.props;
+const { title, description, mainClass, noindex = false, showHeaderSearch = false } = Astro.props;
 const deploymentId = import.meta.env.PUBLIC_DEPLOYMENT_ID || 'local-build';
 const isKitchooKBrand = instanceConfig.title === 'KitchooK!';
 const wordmarkText = isKitchooKBrand ? 'KitchooK' : instanceConfig.title;
-const canonicalUrl = instanceConfig.canonicalOrigin
+const canonicalUrl = !noindex && instanceConfig.canonicalOrigin
   ? new URL(Astro.url.pathname, instanceConfig.canonicalOrigin).href
   : undefined;
 ---
@@ -26,6 +27,7 @@ const canonicalUrl = instanceConfig.canonicalOrigin
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
+    {noindex && <meta name="robots" content="noindex" />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <title>{title}</title>
   </head>

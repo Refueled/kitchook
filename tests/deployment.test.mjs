@@ -8,6 +8,8 @@ import { promisify } from 'node:util';
 import test from 'node:test';
 
 const execFileAsync = promisify(execFile);
+// Publication runs on a POSIX host and requires /bin/sh and Unix symlinks.
+const deploymentTest = process.platform === 'win32' ? test.skip : test;
 const repositoryRoot = path.resolve(import.meta.dirname, '..');
 const infrastructure = path.join(repositoryRoot, 'infrastructure');
 
@@ -38,7 +40,7 @@ function run(name, ...args) {
 function runFailure(name, ...args) {
   assert.throws(
     () => run(name, ...args),
-    (error) => error.status !== 0,
+    (error) => Number.isInteger(error.status) && error.status !== 0,
   );
 }
 
@@ -81,7 +83,7 @@ async function startOrigin(siteRoot, badRelease) {
   };
 }
 
-test('publisher creates immutable managed releases and permits only matching retries', async () => {
+deploymentTest('publisher creates immutable managed releases and permits only matching retries', async () => {
   const root = await temporaryRoot();
   try {
     const artifact = path.join(root, 'artifact');
@@ -106,7 +108,7 @@ test('publisher creates immutable managed releases and permits only matching ret
   }
 });
 
-test('an exact pending marker recovers an interrupted automation-owned release', async () => {
+deploymentTest('an exact pending marker recovers an interrupted automation-owned release', async () => {
   const root = await temporaryRoot();
   try {
     const site = path.join(root, 'site');
@@ -136,7 +138,7 @@ test('an exact pending marker recovers an interrupted automation-owned release',
   }
 });
 
-test('unmanaged collisions fail until a known-good release is explicitly adopted', async () => {
+deploymentTest('unmanaged collisions fail until a known-good release is explicitly adopted', async () => {
   const root = await temporaryRoot();
   try {
     const artifact = path.join(root, 'artifact');
@@ -160,7 +162,7 @@ test('unmanaged collisions fail until a known-good release is explicitly adopted
   }
 });
 
-test('artifact validation, unsafe IDs, and stale staging fail closed', async () => {
+deploymentTest('artifact validation, unsafe IDs, and stale staging fail closed', async () => {
   const root = await temporaryRoot();
   try {
     const malformed = path.join(root, 'malformed');
@@ -185,7 +187,7 @@ test('artifact validation, unsafe IDs, and stale staging fail closed', async () 
   }
 });
 
-test('retention removes only the oldest managed release and ignores unmanaged directories', async () => {
+deploymentTest('retention removes only the oldest managed release and ignores unmanaged directories', async () => {
   const root = await temporaryRoot();
   try {
     const site = path.join(root, 'site');
@@ -216,7 +218,7 @@ test('retention removes only the oldest managed release and ignores unmanaged di
   }
 });
 
-test('failed LAN-origin verification atomically restores and verifies the previous release', async () => {
+deploymentTest('failed LAN-origin verification atomically restores and verifies the previous release', async () => {
   const root = await temporaryRoot();
   let server;
   try {
@@ -264,11 +266,11 @@ test('public workflow cannot target a self-hosted runner and the reusable templa
 
   assert.match(compose, /user: "1001:1001"/);
   assert.match(compose, /read_only: true/);
-  assert.match(compose, /target: \/opt\/kitchook\n\s+read_only: true/);
+  assert.match(compose, /target: \/opt\/kitchook\r?\n\s+read_only: true/);
   assert.match(compose, /target: \/srv\/site/);
   assert.match(compose, /\/runner\/_work:rw,nosuid,nodev,exec,size=512m/);
   assert.match(compose, /ACTIONS_RUNNER_HOOK_JOB_COMPLETED: \/opt\/kitchook\/runner\/job-completed\.sh/);
-  assert.match(compose, /cap_drop:\n\s+- ALL/);
+  assert.match(compose, /cap_drop:\r?\n\s+- ALL/);
   assert.match(compose, /no-new-privileges:true/);
   assert.doesNotMatch(compose, /^\s+ports:/m);
   assert.doesNotMatch(compose, /docker\.sock/);
