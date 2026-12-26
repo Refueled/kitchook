@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import SearchForm from '../components/SearchForm.astro';
 import { instanceConfig } from '../lib/instance-config';
 import '../styles/global.css';
@@ -21,7 +22,7 @@ const canonicalUrl = !noindex && instanceConfig.canonicalOrigin
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="cookbook">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -40,21 +41,28 @@ const canonicalUrl = !noindex && instanceConfig.canonicalOrigin
           {wordmarkText}{isKitchooKBrand && <span class="wordmark__mark">!</span>}
         </a>
 
+        <nav class="site-nav" aria-label="Cookbook">
+          <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Recipes</a>
+          <a href="/search/?favorite=true" title="Favorites">
+            <Icon name="star" /><span>Favorites</span>
+          </a>
+          {!showHeaderSearch && (
+            <a href="/search/" title="Search & filter" aria-current={Astro.url.pathname === '/search/' ? 'page' : undefined}>
+              <Icon name="filters" /><span>Search &amp; filter</span>
+            </a>
+          )}
+        </nav>
+
         {showHeaderSearch && (
           <div class="desktop-header-search">
             <SearchForm id="desktop-header-search" variant="header" placeholder="Search recipes…" />
           </div>
         )}
 
-        <p class="site-tagline">Cook from the source.</p>
-
         {showHeaderSearch && (
           <details class="mobile-header-search" data-header-search>
             <summary>
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
-                <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                <path d="m15.5 15.5 5 5"></path>
-              </svg>
+              <Icon name="search" />
               <span class="visually-hidden">Search recipes</span>
             </summary>
             <div class="mobile-header-search__form">
@@ -85,10 +93,9 @@ const canonicalUrl = !noindex && instanceConfig.canonicalOrigin
               Deployment {deploymentId} — click to copy
             </span>
           </button>
-          — Markdown recipes, made portable.
           <span class="visually-hidden" aria-live="polite" data-deployment-status></span>
         </p>
-        <a class="nav-link" href="#main-content">Back to top</a>
+        <a class="nav-link" href="#main-content">Back to top <Icon name="up" /></a>
       </div>
     </footer>
     <script>

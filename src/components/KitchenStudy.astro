@@ -1,0 +1,40 @@
+---
+import Sprig from './Sprig.astro';
+
+interface Props {
+  slug: string;
+}
+
+// Give each recipe a consistent illustration, independent of its place in the index.
+const { slug } = Astro.props;
+const motif = [...slug].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 3;
+---
+
+<svg class={`kitchen-study kitchen-study--${motif}`} aria-hidden="true" width="360" height="240" viewBox="0 0 360 240" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  {motif === 0 ? (
+    <g>
+      <path d="M91 178q45 3 114 1m-93 5q32 2 63-1M123 169Q76 141 74 92q82 19 164-2-4 53-54 81-35 9-61-2Z" fill="var(--surface)" />
+      <ellipse cx="156" cy="91" rx="82" ry="15" fill="var(--linen)" />
+      <path d="M122 103q-7-21 15-21 15 1 27 10l96-43q13-4 13 3 0 4-10 8l-94 43q-21 3-47 0Z" fill="var(--apricot)" />
+      <path d="M80 113q61 16 152-3m-146 12q56 15 143-2m-124 15q5 11 19 21m-8-19 11 12m-3-11 6 6M142 94h11m34-5 49-23" stroke-width="1.4" />
+      <g transform="translate(196 122) rotate(14)"><Sprig /></g>
+    </g>
+  ) : motif === 1 ? (
+    <g>
+      <path d="M87 177q73 3 179-1m-157 7h86M94 118q-45-16-37 2 2 4 38 9m168-12q43-14 36 2-1 6-37 11" />
+      <path d="M90 106q6 58 22 64 66 7 132-1 15-4 21-64" fill="var(--surface)" />
+      <path d="M94 116q93 7 168-1m-156 10q1 17 8 27m-1-26 4 16m3-16 2 9" stroke-width="1.4" />
+      <path d="M165 83q-17-19 12-19 27-1 14 19" fill="currentColor" />
+      <path d="M87 107q93 6 182-1l-1-6-13-2Q187 62 102 99l-15 2Z" fill="var(--apricot)" />
+      <path d="M105 99q84-5 148-1m-133-5q16-5 33-6m56-18c-16-10 12-17-1-29m14 32c-10-7 11-11 4-22" stroke-width="1.5" />
+    </g>
+  ) : (
+    <g>
+      <path d="M101 182q45 3 131-1m-89 7h56m-29-113q43-14 41 12-1 22-32 35m0-11q22-9 23-22 1-16-27-5" />
+      <path d="M112 56q40-5 69 2l-9 29q-1 11 10 33 11 29-6 56-30 6-60 0-16-33 7-74 14-27-11-46Z" fill="var(--surface)" />
+      <path d="M117 114q25 5 64 2l4 11q-36 5-72-1Z" fill="var(--apricot)" />
+      <path d="M116 60q32 6 63 0m-45 16q4 12-6 28m-6 32q-4 19 2 29m5-28q-2 13 0 20m6-19v11" stroke-width="1.4" />
+      <g transform="translate(168 125) rotate(-6)"><Sprig /></g>
+    </g>
+  )}
+</svg>

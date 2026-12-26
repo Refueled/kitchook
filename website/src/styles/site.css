@@ -1,0 +1,46 @@
+@import '@kitchook/brand/fonts.css';
+@import '@kitchook/brand/tokens.css';
+@import '@kitchook/brand/focus.css';
+
+/* Local to the public site; the reader and the published brand package are independent. */
+:root {
+  color-scheme: light;
+  --paper: #faf8f2;
+  --surface: #fffdf8;
+  --ink: #202f28;
+  --muted: #526259;
+  --rule: #d7d9ce;
+  --pine: #174d3b;
+  --sage: #e1ecdf;
+  --apricot: #f5b989;
+  --apricot-ink: #a24924;
+  --font-editorial: Georgia, 'Times New Roman', serif;
+  --font-ui: 'DM Sans', var(--body-font);
+  --radius: 0.375rem;
+}
+
+.wordmark {
+  color: var(--ink);
+  font-family: var(--font-wordmark);
+  font-size: 1.625rem;
+  font-variation-settings: 'wght' 550;
+  font-weight: 550;
+  letter-spacing: -0.065em;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.wordmark span {
+  color: var(--apricot-ink);
+  font-variation-settings: 'wght' 1000;
+}
+
+.wordmark:hover { font-variation-settings: 'wght' 650; }
+.wordmark:active { font-variation-settings: 'wght' 1000; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark {
+    transition: font-variation-settings var(--motion-brand) ease, outline-color var(--motion-focus) ease;
+  }
+}

@@ -1,4 +1,6 @@
 ---
+import '../styles/marketing.css';
+
 interface Props {
   title?: string;
   description?: string;
@@ -16,7 +18,7 @@ const {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#fff8e7" />
+    <meta name="theme-color" content="#faf8f2" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={new URL(Astro.url.pathname, 'https://kitchook.com')} />
     <meta property="og:type" content="website" />
@@ -29,6 +31,30 @@ const {
     <title>{title}</title>
   </head>
   <body>
-    <slot />
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="wordmark" href="/" aria-label="KitchooK! home" translate="no">KitchooK<span>!</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/docs/introduction/quick-start/">Quick start</a>
+        <a href="/docs/introduction/">Docs</a>
+        <a href="https://demo.kitchook.com">Live demo <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="site-footer wrap">
+      <div>
+        <a class="wordmark" href="/" aria-label="KitchooK! home" translate="no">KitchooK<span>!</span></a>
+        <p>Markdown recipes, made portable.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/introduction/">Documentation</a>
+        <a href="https://demo.kitchook.com">Live demo</a>
+        <a href="https://github.com/Refueled/kitchook">Source</a>
+        <a href="https://github.com/Refueled/kitchook/releases">Releases</a>
+        <a href="/docs/project/contributing-and-security/">Security</a>
+      </nav>
+    </footer>
   </body>
 </html>
