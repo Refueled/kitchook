@@ -59,7 +59,10 @@ test('schema rejects unknown fields and invalid values', () => {
   assert.equal(schema.safeParse({ title: 'x', status: 'published' }).success, false);
   assert.equal(schema.safeParse({ title: 'x', difficulty: 'extreme' }).success, false);
   assert.equal(schema.safeParse({ title: 'x', prep_minutes: -1 }).success, false);
-  assert.equal(schema.safeParse({ title: 'x', source: { url: 'not-a-url' } }).success, false);
+  for (const url of ['not-a-url', 'javascript:alert(1)', 'data:text/plain,test', 'file:///recipe', '//example.org']) {
+    assert.equal(schema.safeParse({ title: 'x', source: { url } }).success, false, url);
+  }
+  assert.equal(schema.safeParse({ title: 'x', source: { url: 'http://example.org' } }).success, true);
   assert.equal(schema.safeParse({ title: 'x', source: { extra: 'nope' } }).success, false);
 });
 

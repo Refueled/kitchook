@@ -663,6 +663,7 @@ button {
 
 .search-filters {
   display: flex;
+  min-inline-size: 0;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.75rem;
@@ -685,9 +686,7 @@ button {
 }
 
 .filter-group summary {
-  display: flex;
   min-height: 44px;
-  align-items: center;
   padding: 0.45rem 0.7rem;
   font-weight: 900;
   cursor: pointer;
@@ -719,6 +718,10 @@ button {
   color: var(--accent-ink);
 }
 
+.filter-option span {
+  overflow-wrap: anywhere;
+}
+
 .filter-option input {
   width: 1.25rem;
   height: 1.25rem;
@@ -730,6 +733,33 @@ button {
   border: 2px solid var(--border);
   background: var(--coral);
   color: var(--accent-ink);
+}
+
+.search-action {
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.search-action:enabled:hover {
+  background: var(--yellow);
+  color: var(--accent-ink);
+}
+
+.search-action:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.search-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
 }
 
 .search-status {

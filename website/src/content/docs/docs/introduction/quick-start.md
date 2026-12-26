@@ -7,7 +7,7 @@ View the [live demo](https://demo.kitchook.com), build the bundled examples from
 
 ## Source-build requirements
 
-- Node.js 22.12 or newer (Node.js 24 LTS recommended)
+- Node.js 22.12 or newer (Node.js 26 LTS recommended)
 - npm 9.6.5 or newer
 
 ## Build the example recipes

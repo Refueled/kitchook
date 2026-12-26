@@ -43,9 +43,10 @@ test('rejects unknown fields and invalid canonical origins with the config path'
   }
 });
 
-test('an alternate content directory builds routes, search, API output, and configured metadata', () => {
-  const outputDirectory = resolve('dist');
-  const result = spawnSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'], {
+test('an alternate content directory builds routes, search, API output, and configured metadata', (t) => {
+  const outputDirectory = mkdtempSync(join(tmpdir(), 'kitchook-build-'));
+  t.after(() => rmSync(outputDirectory, { recursive: true, force: true }));
+  const result = spawnSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', outputDirectory], {
     cwd: resolve('.'),
     env: {
       ...process.env,
@@ -66,9 +67,13 @@ test('an alternate content directory builds routes, search, API output, and conf
   );
   assert.ok(existsSync(join(outputDirectory, 'search/index.json')));
   assert.ok(existsSync(join(outputDirectory, '404.html')));
-  assert.match(readFileSync(join(outputDirectory, '404.html'), 'utf8'), /That recipe is not on the counter\./);
+  const notFound = readFileSync(join(outputDirectory, '404.html'), 'utf8');
+  assert.match(notFound, /That recipe is not on the counter\./);
+  assert.match(notFound, /name="robots" content="noindex"/);
+  assert.doesNotMatch(notFound, /rel="canonical"/);
+  assert.match(html, /rel="canonical"/);
   assert.match(
     readFileSync(join(outputDirectory, '_headers'), 'utf8'),
-    /\/_astro\/\*\n  Cache-Control: public, max-age=31536000, immutable/,
+    /\/_astro\/\*\r?\n  Cache-Control: public, max-age=31536000, immutable/,
   );
 });

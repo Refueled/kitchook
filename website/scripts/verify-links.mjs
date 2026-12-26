@@ -50,7 +50,7 @@ if (broken.length) {
 }
 
 const headers = await readFile(resolve(output, '_headers'), 'utf8');
-if (!headers.includes('/_astro/*\n  Cache-Control: public, max-age=31536000, immutable')) {
+if (!headers.replaceAll('\r\n', '\n').includes('/_astro/*\n  Cache-Control: public, max-age=31536000, immutable')) {
   throw new Error('Missing immutable cache policy for fingerprinted Astro assets.');
 }
 

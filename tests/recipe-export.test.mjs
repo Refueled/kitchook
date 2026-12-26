@@ -138,3 +138,99 @@ test('normalizeRecipeExport copies frontmatter arrays defensively', () => {
   assert.deepEqual(exported.aliases, ['Alias']);
   assert.deepEqual(input.data.tags, ['tag']);
 });
+
+test('normalizeRecipeExport ignores comments and fenced code blocks inside and around ingredient sections', () => {
+  const tricky = recipe(
+    'tricky-ingredients',
+    { title: 'Tricky Ingredients' },
+    `<!--
+## Ingredients
+- commented-section-item
+\`\`\`
+-->
+
+\`\`\`md
+## Ingredients
+- fenced-section-item
+\`\`\`
+
+## Ingredients <!-- note -->
+
+- 1 cup <!-- multi
+line --> sugar
+- 2 tsp<!-- gap -->salt
+- 3 tbsp<!-- gap -->\`butter\`
+- [x] 4 cloves garlic <!-- crushed -->
+1. 1 lemon
+2) 1 lime
+
+### Garnish <!-- optional -->
+
+\`\`\`html
+<!-- unclosed comment inside fence
+## Instructions
+- fenced-inside-section
+\`\`\`
+
+~~~~md
+\`\`\`
+- nested-tilde-item
+# Not A Heading
+~~~~
+
+- mint
+
+# Second Course
+
+- excluded-after-h1
+
+## Not Ingredients#
+
+- excluded-hash-suffix
+
+## Sauce Ingredients ###
+
+- 2 tbsp tamari
+<!-- trailing unclosed comment
+- excluded-unclosed-comment`,
+  );
+
+  assert.deepEqual(normalizeRecipeExport(tricky).ingredients, [
+    '1 cup sugar',
+    '2 tsp salt',
+    '3 tbsp `butter`',
+    '4 cloves garlic',
+    '1 lemon',
+    '1 lime',
+    'mint',
+    '2 tbsp tamari',
+  ]);
+});
+
+test('normalizeRecipeExport omits ingredients when sections only contain comments or fenced code', () => {
+  const empty = recipe(
+    'empty-ingredients',
+    { title: 'Empty Ingredients' },
+    `<!--
+## Ingredients
+- hidden
+-->
+
+\`\`\`md
+## Ingredients
+- fenced
+\`\`\`
+
+## Ingredients
+
+<!-- just a comment -->
+
+~~~text
+- code line
+~~~
+
+# Done`,
+  );
+
+  assert.equal('ingredients' in normalizeRecipeExport(empty), false);
+});

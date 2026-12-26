@@ -25,6 +25,7 @@ const inputId = `${id}-query`;
   action="/search/"
   method="get"
   role="search"
+  autocomplete={interactive ? 'off' : undefined}
   data-recipe-search={interactive ? '' : undefined}
 >
   <label class:list={["search-form__label", { "visually-hidden": variant === 'header' }]} for={inputId}>
@@ -39,6 +40,8 @@ const inputId = `${id}-query`;
       placeholder={placeholder}
       autocomplete="off"
       enterkeyhint="search"
+      aria-describedby={interactive ? `${id}-hint` : undefined}
+      aria-controls={interactive ? `${id}-results` : undefined}
       data-search-query={interactive ? '' : undefined}
     />
     <button class="search-form__button" type="submit">Search</button>

@@ -1,0 +1,2 @@
+# Shell scripts are copied directly into Linux builder and runner images.
+*.sh text eol=lf

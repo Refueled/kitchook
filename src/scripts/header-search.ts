@@ -6,10 +6,9 @@ for (const disclosure of document.querySelectorAll<HTMLDetailsElement>('[data-he
   const summary = disclosure.querySelector<HTMLElement>('summary');
   const header = disclosure.closest<HTMLElement>('.site-header__inner--search');
   let heightAnimation: Animation | undefined;
-  let toggleSequence = 0;
 
   const setOpen = async (open: boolean): Promise<void> => {
-    const sequence = ++toggleSequence;
+    const previousFocus = document.activeElement;
     const startHeight = header?.getBoundingClientRect().height;
 
     heightAnimation?.cancel();
@@ -17,7 +16,7 @@ for (const disclosure of document.querySelectorAll<HTMLDetailsElement>('[data-he
     disclosure.open = open;
 
     if (
-      header &&
+      header?.animate &&
       startHeight !== undefined &&
       mobileHeader.matches &&
       !reduceMotion.matches
@@ -25,24 +24,24 @@ for (const disclosure of document.querySelectorAll<HTMLDetailsElement>('[data-he
       const endHeight = header.getBoundingClientRect().height;
 
       if (Math.abs(endHeight - startHeight) > 1) {
-        header.style.overflow = 'clip';
+        // Keep clipping on the animation itself so even a cancelled reveal cleans up.
         const animation = header.animate(
-          [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
-          { duration: 180, easing: 'ease-out', fill: 'both' },
+          [
+            { height: `${startHeight}px`, overflow: 'clip' },
+            { height: `${endHeight}px`, overflow: 'clip' },
+          ],
+          { duration: 180, easing: 'ease-out', fill: 'backwards' },
         );
         heightAnimation = animation;
         await animation.finished.catch(() => undefined);
-
-        if (heightAnimation === animation) {
-          animation.cancel();
-          header.style.removeProperty('overflow');
-          heightAnimation = undefined;
-        }
+        if (heightAnimation !== animation) return;
+        heightAnimation = undefined;
       }
     }
 
-    if (sequence !== toggleSequence) return;
-    if (open) input?.focus();
+    if (disclosure.open && mobileHeader.matches && document.activeElement === previousFocus) {
+      input?.focus();
+    }
   };
 
   summary?.addEventListener('click', (event) => {
@@ -50,8 +49,8 @@ for (const disclosure of document.querySelectorAll<HTMLDetailsElement>('[data-he
     void setOpen(!disclosure.open);
   });
 
-  input?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+  disclosure.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.isComposing || !disclosure.open) return;
     event.preventDefault();
     void setOpen(false);
     summary?.focus();

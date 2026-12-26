@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
-# Official Node image, tag 24.12.0-bookworm-slim.
+# Official Node image, tag 26.13.0-bookworm-slim.
 # The digest identifies its reviewed multi-platform OCI index (linux/amd64 and linux/arm64).
-FROM node:24.12.0-bookworm-slim@sha256:7326fb2dbdce998edd72140946851be64ef4a643e8715e138ca467e8e9d92c99 AS base
+FROM node:26.13.0-bookworm-slim@sha256:add5c17c14752c54d2f3d519ec46a3815684d41c33f198bcb09fb998f7dcbf68 AS base
 
 FROM base AS dependencies
 WORKDIR /app
