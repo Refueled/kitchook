@@ -1,57 +1,250 @@
-/* KitchooK! marketing surface.
- * Identity comes from @kitchook/brand. This file only holds landing-page
- * layout and the deliberately lighter 2px/4px hard-edge weight the landing
- * page uses (the product varies between 2px and 3px borders). */
-@import "@kitchook/brand/fonts.css";
-@import "@kitchook/brand/tokens.css";
-@import "@kitchook/brand/focus.css";
+@import './site.css';
 
-/* Light-only, like the page it was before the brand package arrived. The shared
- * tokens declare `color-scheme: light dark`, which would otherwise tell a
- * dark-mode browser to draw native chrome dark on a light page. */
-:root { color-scheme: light; color: var(--ink); background: var(--paper); font-family: var(--font-wordmark); }
 * { box-sizing: border-box; }
-body { margin: 0; }
-a { color: inherit; }
-.site-header, footer { align-items: center; display: flex; justify-content: space-between; margin: 0 auto; max-width: 76rem; padding: 1.5rem 2rem; }
-.wordmark { font-size: 1.45rem; font-variation-settings: 'wght' 550; font-weight: 550; letter-spacing: -.07em; text-decoration: none; transition: font-variation-settings var(--motion-brand) ease; }
-.wordmark:hover { font-variation-settings: 'wght' 650; }
-.wordmark:active { font-variation-settings: 'wght' 1000; }
-.wordmark span { color: var(--coral); font-variation-settings: 'wght' 1000; }
-nav, footer div { display: flex; flex-wrap: wrap; gap: 1.25rem; }
-nav .nav-link, footer .nav-link { font-size: .92rem; text-underline-offset: .25em; }
-.nav-link { font-family: var(--font-nav); font-weight: 550; transition: font-weight var(--motion-brand) ease-out, outline-color var(--motion-focus) ease-out; }
-.nav-link:hover { font-weight: 750; }
-.nav-link:active { font-weight: 900; }
-.hero { margin: 3.5rem auto 0; max-width: 76rem; padding: 3rem 2rem 6.5rem; }
-.eyebrow, .number { font-size: .76rem; font-weight: 750; letter-spacing: .1em; margin: 0 0 1rem; text-transform: uppercase; }
-h1, h2, p { max-width: 100%; }
-h1 { font-family: var(--font-display); font-size: clamp(3.3rem, 8vw, 7.25rem); font-variation-settings: 'wdth' 100, 'wght' 475; letter-spacing: -.075em; line-height: .93; margin: 0; }
-/* Darker coral chosen for large-text contrast on paper; not a brand token. */
-h1 em, .lede em { color: #cf7072; font-style: normal; }
-.lede { font-size: clamp(1.4rem, 2.5vw, 2rem); line-height: 1.25; margin: 2rem 0 0; max-width: 42rem; }
-.hero-description { font-size: clamp(1.05rem, 1.5vw, 1.2rem); line-height: 1.5; margin: .75rem 0 2rem; max-width: 42rem; }
-.actions { display: flex; flex-wrap: wrap; gap: .85rem; }
-.button { align-items: center; border: 2px solid var(--ink); border-radius: 0; display: inline-flex; font-weight: 750; gap: .55rem; padding: .85rem 1.1rem; text-decoration: none; }
-.button.primary { background: var(--coral); box-shadow: 4px 4px 0 var(--ink); }
-.button.secondary { background: var(--paper); box-shadow: 4px 4px 0 var(--ink); }
-.button:hover { transform: translate(-1px, -1px); }
-.principles { background: var(--ink); color: var(--paper); display: grid; grid-template-columns: repeat(3, 1fr); }
-.principles article { border-right: 1px solid #4d4d4d; padding: 3.25rem clamp(1.5rem, 5vw, 5rem); }
-.principles article:last-child { border: 0; }
-.principles .number { color: var(--mint); }
-h2 { font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.75rem); letter-spacing: -.055em; line-height: 1; margin: 0 0 1rem; }
-.principles p:not(.number), .demo-callout p:not(.eyebrow) { line-height: 1.55; }
-.workflow { display: grid; gap: 2rem; grid-template-columns: 1fr 1.25fr; margin: 0 auto; max-width: 76rem; padding: 6rem 2rem; }
-.workflow ol { list-style: none; margin: 0; padding: 0; }
-.workflow li { border-top: 2px solid var(--ink); display: flex; gap: 1rem; justify-content: space-between; padding: 1rem 0; }
-.workflow li strong { font-size: 1.3rem; }
-.workflow li span { max-width: 13rem; text-align: right; }
-.text-link { grid-column: 2; text-underline-offset: .25em; }
-.demo-callout { background: var(--blue); margin: 0 auto 5rem; max-width: 72rem; padding: clamp(2rem, 7vw, 5rem); text-align: center; }
-.demo-callout h2, .demo-callout p { margin-left: auto; margin-right: auto; max-width: 45rem; }
-.demo-callout .button { background: var(--paper); margin-top: 1rem; }
-footer { border-top: 1px solid #c7c0b1; font-size: .86rem; }
-footer p { margin: 0; }
-@media (max-width: 720px) { .site-header, footer { align-items: flex-start; flex-direction: column; } .hero { margin-top: 1rem; padding-bottom: 4rem; } .principles { grid-template-columns: 1fr; } .principles article { border-bottom: 1px solid #4d4d4d; border-right: 0; } .workflow { grid-template-columns: 1fr; padding: 4rem 2rem; } .text-link { grid-column: auto; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; } }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.6 var(--font-ui);
+  margin: 0;
+}
+
+h1, h2, h3, p, pre, ol, fieldset { margin: 0; }
+h1, h2, h3 {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+h2 { font-size: clamp(2rem, 3.7vw, 2.875rem); }
+h3 { font-size: clamp(1.5rem, 2.25vw, 1.8125rem); }
+p { text-wrap: pretty; }
+a { color: var(--pine); text-underline-offset: 0.25em; }
+.wrap { width: min(72rem, 90%); margin-inline: auto; }
+
+.visually-hidden, .skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link:focus {
+  position: absolute;
+  inset: 1rem auto auto 1rem;
+  background: var(--surface);
+  padding: 0.5rem 1rem;
+}
+
+.site-header, .site-footer, .section-heading, .demo .wrap, nav, .actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  justify-content: space-between;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--rule);
+  gap: 0 1rem;
+  padding-block: 1rem;
+}
+
+nav {
+  font-size: 0.9375rem;
+  font-weight: 550;
+  gap: 0 clamp(1rem, 3vw, 2rem);
+  justify-content: flex-start;
+}
+
+nav a {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.25em;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+nav a:hover, nav a:focus-visible { text-decoration: underline; }
+
+/* The introduction and a working, script-free recipe example. */
+.hero {
+  align-items: center;
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  grid-template-columns: 1fr 1.05fr;
+  padding-block: clamp(3.5rem, 5.75vw, 5rem);
+}
+
+.eyebrow, .sample-label {
+  color: var(--apricot-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(3.5rem, 6.6vw, 5.5rem);
+  letter-spacing: -0.043em;
+  line-height: 1.02;
+  margin-block: 1.25rem 1.5rem;
+}
+
+h1 em { display: block; color: var(--pine); }
+.lede {
+  color: var(--muted);
+  font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+  max-width: 26em;
+}
+
+.actions { justify-content: start; gap: 0.75rem 1.5rem; margin-top: 2rem; }
+.button, .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.button {
+  background: var(--pine);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--surface);
+  justify-content: center;
+  padding: 0.775rem 1.125rem;
+  text-decoration: none;
+}
+
+.button span, .text-link [aria-hidden] { font-size: 1.2em; line-height: 1; }
+.button:hover { background: var(--ink); }
+.text-link { text-decoration: none; }
+.text-link span:first-child { text-decoration: underline #82968a; }
+.text-link:hover span:first-child { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+
+.sample {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0.625rem;
+  min-width: 0;
+  padding: clamp(1.25rem, 2.35vw, 2rem);
+}
+
+.sample-grid {
+  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.25rem 6.25rem;
+  row-gap: 1rem;
+}
+
+.sample-label { color: var(--muted); font-size: 0.6875rem; }
+.sample label {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius) 0 0 var(--radius);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.25;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+}
+
+.sample label:last-of-type { border-radius: 0 var(--radius) var(--radius) 0; }
+.sample label:hover { background: var(--paper); color: var(--ink); }
+.sample input:checked + label { background: var(--pine); color: var(--surface); border-color: var(--pine); font-weight: 700; }
+.sample input:focus-visible + label { outline: 4px solid var(--focus); outline-offset: 4px; z-index: 1; }
+
+/* Stack both formats in one grid cell to keep the controls and following content still. */
+.recipe, .source { grid-area: 2 / 1 / 3 / -1; min-width: 0; }
+#markdown:checked ~ .recipe, #cookbook:checked ~ .source { visibility: hidden; }
+.citrus { display: block; margin: 0 auto 1.25rem; width: min(95%, 27rem); }
+.recipe-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.recipe-heading h2 { font-size: clamp(1.75rem, 2.6vw, 2.125rem); }
+.recipe-heading p { color: var(--muted); font-size: 0.875rem; font-weight: 500; }
+.recipe-heading span { margin-inline: 0.25em; }
+.recipe strong { font-weight: 650; white-space: nowrap; }
+.source { font: 0.9375rem/1.65 ui-monospace, Consolas, monospace; }
+.source p { color: var(--apricot-ink); border-bottom: 1px solid var(--rule); padding-bottom: 0.75rem; }
+.source pre { font: inherit; margin-top: 1rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+/* A three-step publishing guide, set like a contents page. */
+.workflow { border-top: 1px solid var(--rule); padding-block: clamp(3rem, 5.5vw, 5rem); }
+.workflow ol {
+  display: grid;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+  margin-top: 2.5rem;
+  padding: 0;
+}
+
+.workflow li::before {
+  color: var(--apricot-ink);
+  content: counter(list-item, decimal-leading-zero);
+  display: block;
+  font: italic 1.375rem/1.2 var(--font-editorial);
+  margin-bottom: 0.75rem;
+}
+
+.workflow p { color: var(--muted); margin-top: 0.875rem; }
+.demo { background: var(--pine); color: var(--paper); padding-block: clamp(3rem, 5vw, 4.5rem); }
+.demo .wrap { gap: 1.5rem; }
+.demo p { margin-top: 1rem; max-width: 32rem; font-size: 1.0625rem; }
+.demo .button { background: var(--paper); color: var(--pine); --focus: var(--apricot); }
+.demo .button:hover { background: var(--sage); }
+.site-footer { padding-block: 2.5rem; }
+.site-footer p { margin-top: 0.4rem; font-size: 0.875rem; color: var(--muted); }
+.site-footer nav { font-size: 0.875rem; }
+
+@media (max-width: 58rem) {
+  .wrap { max-width: 40rem; }
+  .hero, .workflow ol { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-block: 3rem; }
+  h1 { font-size: clamp(3.125rem, 12.75vw, 4.75rem); }
+  .workflow ol { margin-top: 1.75rem; }
+  .workflow li { position: relative; padding-inline-start: 2.75rem; }
+  .workflow li::before { position: absolute; inset-inline-start: 0; }
+  .workflow p { margin-top: 0.5rem; }
+  .section-heading { gap: 0.25rem; }
+  .sample { padding: clamp(1rem, 5vw, 2rem); }
+}
+
+@media (max-width: 30rem) {
+  .site-header { padding-block: 0.625rem; gap: 0 0.5rem; }
+  .site-header .wordmark { font-size: 1.375rem; }
+  .site-header nav { gap: 0.75rem; font-size: 0.875rem; }
+  .hero { gap: 2rem; padding-block: 2.5rem; }
+  .actions { gap: 0.5rem 0.875rem; margin-top: 1.5rem; }
+  .actions a { font-size: 0.875rem; gap: 0.375rem; }
+  .actions .button { padding-inline: 0.75rem; }
+  .sample-grid { grid-template-columns: 1fr 1fr; }
+  .sample-label { display: none; }
+  .source { font-size: 0.875rem; }
+  .site-footer { padding-block: 2rem; }
+  .site-footer nav { display: grid; grid-template-columns: auto auto auto; }
+}
+
+@media (max-width: 22rem) {
+  .site-header .wordmark { font-size: 1.25rem; }
+  .site-header nav { font-size: 0.8125rem; gap: 0.5rem; }
+}
+
+@media (forced-colors: active) {
+  .sample input:checked + label { border-color: Highlight; text-decoration: underline; }
+}
