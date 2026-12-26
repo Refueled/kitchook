@@ -14,7 +14,7 @@ KitchooK! turns Markdown recipes and photos into a fast, searchable static cookb
 
 ## Try the bundled examples
 
-Use Node.js 24 LTS (Node.js 22.12 or newer is supported) and npm 9.6.5 or newer:
+Use Node.js 26 LTS (Node.js 22.12 or newer is supported) and npm 9.6.5 or newer:
 
 ```sh
 git clone https://github.com/Refueled/kitchook.git

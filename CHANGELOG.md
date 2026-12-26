@@ -6,6 +6,7 @@ All notable user-visible changes to KitchooK! are documented here. The project f
 
 ### Changed
 
+- Use Node.js 26 LTS for local development, CI and the Docker builder. The minimum supported version is unchanged.
 - Recipe source links must use HTTP or HTTPS. Update any other `source.url` values before building.
 - Search supports clearing all filters, retrying a failed index load, and restoring the previous search with Back.
 

@@ -55,7 +55,7 @@ It builds and verifies in a private staging directory before publication. A malf
 
 ## Local image development
 
-The image is built from the reviewed, digest-pinned official Node 24.12.0 Debian Bookworm slim image. The Dockerfile uses the lockfile and installs dependencies only during image construction with:
+The image is built from the reviewed, digest-pinned official Node 26.13.0 Debian Bookworm slim image. The Dockerfile uses the lockfile and installs dependencies only during image construction with:
 
 ```sh
 npm ci --ignore-scripts
@@ -74,4 +74,4 @@ Then replace the image reference in the preceding `docker run` command with `kit
 
 ## Base-image provenance
 
-`Dockerfile` pins `node:24.12.0-bookworm-slim` to reviewed OCI index digest `sha256:7326fb2dbdce998edd72140946851be64ef4a643e8715e138ca467e8e9d92c99`, resolved from Docker Hub. It is Docker's official Node image and provides the Node 24 runtime required by this project. Update its tag and digest together only after reviewing upstream Node image release notes, supported-platform manifests, lockfile/dependency behavior, and a clean builder test.
+`Dockerfile` pins `node:26.13.0-bookworm-slim` to reviewed OCI index digest `sha256:add5c17c14752c54d2f3d519ec46a3815684d41c33f198bcb09fb998f7dcbf68`, resolved from Docker Hub. It is Docker's official Node image and provides the Node 26 LTS runtime used by CI. Update its tag and digest together only after reviewing upstream Node image release notes, supported-platform manifests, lockfile/dependency behavior, and a clean builder test.
