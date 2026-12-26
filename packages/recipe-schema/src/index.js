@@ -85,7 +85,7 @@ export function recipeFrontmatterFields(z) {
     source: z
       .object({
         name: nonEmptyString.optional(),
-        url: z.url().optional(),
+        url: z.url({ protocol: /^https?$/ }).optional(),
       })
       .strict()
       .optional(),

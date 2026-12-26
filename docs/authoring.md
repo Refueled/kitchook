@@ -31,7 +31,7 @@ title: Garlic Butter Pasta
 2. Toss with melted butter.
 ```
 
-`title` and a non-blank Markdown body are required for an active recipe. Use ordinary Markdown. `## Ingredients`, `## Instructions`, and `## Notes` are conventions, not a replacement for readable prose. Every level-two heading ending in `Ingredients` is included in search and the JSON export's lightweight ingredient list.
+`title` and a non-blank Markdown body are required for an active recipe. Use ordinary Markdown. `## Ingredients`, `## Instructions`, and `## Notes` are conventions, not a replacement for readable prose. Every level-two heading ending in `Ingredients` is included in search and the JSON export's lightweight ingredient list. The section ends at the next level-one or level-two heading. HTML comments and fenced code examples are ignored when extracting ingredients, but remain in the exported Markdown body. Do not use comments for private notes.
 
 ## Frontmatter reference
 
@@ -47,7 +47,7 @@ The frontmatter schema is strict: unknown fields and invalid values fail the bui
 | `difficulty` | `easy`, `medium`, or `hard` | |
 | `favorite` | boolean | Defaults to `false`. |
 | `image` | relative image path | Resolved beside `recipe.md`; must exist and be valid. |
-| `source` | object | Optional `name` and/or valid absolute `url`. |
+| `source` | object | Optional `name` and/or absolute HTTP or HTTPS `url`. |
 | `created`, `updated` | date | Use an ISO date such as `2026-08-31`. |
 | `status` | `active`, `draft`, or `archived` | Defaults to `active`. |
 

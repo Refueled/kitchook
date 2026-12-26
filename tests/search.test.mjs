@@ -164,3 +164,121 @@ test('serialized index restores with the shared options and preserves wildcard o
   );
   assert.equal(restored.documentCount, 2);
 });
+
+test('extractIngredientSections ignores comments and fenced code blocks', () => {
+  const body = `<!--
+## Ingredients
+- commented-section-item
+\`\`\`md
+-->
+~~~md
+## Ingredients
+- fenced-section-item
+~~~
+
+\`\`\`html
+<!-- unclosed comment inside fence
+\`\`\`
+
+## Ingredients <!-- draft note -->
+
+- 1 cup flour <!-- sifted -->
+- 2 tbsp sugar
+<!--
+## Instructions
+- commented-inside-section
+-->
+- use \`<!--\` literal marker
+
+\`\`\`\`md
+\`\`\`
+## Instructions
+- nested-fence-item
+\`\`\`
+~~~
+\`\`\`\`
+
+~~~text
+\`\`\`
+# Fake Title
+- tilde-fence-item
+~~~
+
+\`\`\`not-a-fence\`inline
+- still-ingredient-after-inline-backticks
+- 1 tsp salt<!--no-space-->flakes
+
+## Sauce Ingredients ###
+
+- soy sauce`;
+  const ingredients = extractIngredientSections(body);
+
+  assert.match(ingredients, /1 cup flour/);
+  assert.match(ingredients, /2 tbsp sugar/);
+  assert.match(ingredients, /literal marker/);
+  assert.match(ingredients, /still ingredient after inline backticks/);
+  assert.match(ingredients, /1 tsp salt flakes/);
+  assert.match(ingredients, /soy sauce/);
+  assert.doesNotMatch(ingredients, /draft note/);
+  assert.doesNotMatch(ingredients, /sifted/);
+  assert.doesNotMatch(ingredients, /commented/);
+  assert.doesNotMatch(ingredients, /fenced section item/);
+  assert.doesNotMatch(ingredients, /unclosed comment inside fence/);
+  assert.doesNotMatch(ingredients, /nested fence item/);
+  assert.doesNotMatch(ingredients, /tilde fence item/);
+  assert.doesNotMatch(ingredients, /Fake Title/);
+});
+
+test('extractIngredientSections handles h1/h2 termination, indentation, closing hashes, and unclosed fences or comments', () => {
+  const body = `   ## Main Ingredients
+
+- garlic
+    ## Indented Not A Heading
+- ginger
+#hashtag keeps going
+- scallion
+
+# Next Part
+
+- after-h1-item
+
+## Bad Ingredients#
+
+- trailing-hash-item
+
+## Optional Ingredients ###
+
+- sesame oil
+
+##
+
+- after-empty-h2-item
+
+## Late Ingredients
+
+- chili crisp
+
+\`\`\`md
+## Final Ingredients
+- unclosed-fence-item`;
+  const ingredients = extractIngredientSections(body);
+
+  assert.match(ingredients, /garlic/);
+  assert.match(ingredients, /ginger/);
+  assert.match(ingredients, /scallion/);
+  assert.match(ingredients, /sesame oil/);
+  assert.match(ingredients, /chili crisp/);
+  assert.doesNotMatch(ingredients, /after h1 item/);
+  assert.doesNotMatch(ingredients, /trailing hash item/);
+  assert.doesNotMatch(ingredients, /after empty h2 item/);
+  assert.doesNotMatch(ingredients, /unclosed fence item/);
+
+  const withUnclosedComment = `## Ingredients
+
+- parsley
+<!-- unclosed comment
+## More Ingredients
+- hidden-after-unclosed-comment`;
+
+  assert.equal(extractIngredientSections(withUnclosedComment), 'parsley');
+});

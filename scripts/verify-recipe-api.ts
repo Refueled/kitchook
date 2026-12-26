@@ -135,7 +135,7 @@ for (const [index, value] of parsed.entries()) {
     }
     if (value.source.url !== undefined) {
       assertNonEmptyString(value.source.url, `${label}.source.url`);
-      assert.doesNotThrow(() => new URL(value.source.url as string), `${label}.source.url is invalid.`);
+      assert.match(new URL(value.source.url as string).protocol, /^https?:$/, `${label}.source.url must use HTTP or HTTPS.`);
     }
   }
 
