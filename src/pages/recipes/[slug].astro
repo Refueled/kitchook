@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
+import Icon from '../../components/Icon.astro';
 import RecipeMeta from '../../components/RecipeMeta.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { instanceConfig } from '../../lib/instance-config';
@@ -8,11 +9,7 @@ import { getPublishedRecipes, type RecipeEntry } from '../../lib/recipes';
 
 export async function getStaticPaths() {
   const recipes = await getPublishedRecipes();
-
-  return recipes.map((recipe) => ({
-    params: { slug: recipe.id },
-    props: { recipe },
-  }));
+  return recipes.map((recipe) => ({ params: { slug: recipe.id }, props: { recipe } }));
 }
 
 interface Props {
@@ -20,17 +17,10 @@ interface Props {
 }
 
 const { recipe } = Astro.props;
-const { Content } = await render(recipe);
+const { Content, headings } = await render(recipe);
+const sections = headings.filter(({ depth, slug, text }) => depth === 2 && slug && text);
 const { data } = recipe;
 const sourceLabel = data.source?.name ?? data.source?.url;
-const hasMeta =
-  data.prep_minutes !== undefined ||
-  data.cook_minutes !== undefined ||
-  data.total_minutes !== undefined ||
-  data.servings !== undefined ||
-  data.difficulty !== undefined;
-const hasTaxonomy = data.tags.length > 0 || Boolean(data.source && sourceLabel);
-const hasOverview = hasMeta || Boolean(data.image) || hasTaxonomy;
 ---
 
 <BaseLayout
@@ -39,69 +29,123 @@ const hasOverview = hasMeta || Boolean(data.image) || hasTaxonomy;
   mainClass="recipe-page"
   showHeaderSearch
 >
-  <div class="recipe-shell">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a class="nav-link" href="/"><span aria-hidden="true">←</span>&nbsp; All recipes</a>
-    </nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a class="nav-link" href="/"><Icon name="back" /> All recipes</a>
+  </nav>
 
-    <article>
-      <header>
-        <div class="recipe-heading-panel">
-          <h1>{data.title}</h1>
-          {data.description && <p class="recipe-heading-panel__description">{data.description}</p>}
-        </div>
-
-        {hasOverview && (
-          <div class="recipe-overview">
-            {hasMeta && (
-              <RecipeMeta
-                prepMinutes={data.prep_minutes}
-                cookMinutes={data.cook_minutes}
-                totalMinutes={data.total_minutes}
-                servings={data.servings}
-                difficulty={data.difficulty}
-              />
-            )}
-
-            {data.image && (
-              <figure class="recipe-hero">
-                <Image
-                  src={data.image}
-                  alt={data.title}
-                  widths={[640, 960, 1280]}
-                  sizes="(max-width: 50rem) calc(100vw - 2rem), 48rem"
-                />
-              </figure>
-            )}
-
-            {hasTaxonomy && (
-              <div class="recipe-taxonomy">
-                {data.tags.length > 0 && (
-                  <p class="recipe-tags">
-                    <span class="recipe-tags__label">Tags:</span>
-                    {data.tags.map((tag) => <span class="tag">{tag}</span>)}
-                  </p>
-                )}
-
-                {data.source && sourceLabel && (
-                  <p class="recipe-source">
-                    <span class="recipe-source__label">Source:</span>{' '}
-                    {data.source.url ? (
-                      <a class="source-link" href={data.source.url}>{sourceLabel}</a>
-                    ) : (
-                      sourceLabel
-                    )}
-                  </p>
-                )}
-              </div>
-            )}
+  <article>
+    <header class:list={['recipe-overview', { 'recipe-overview--illustrated': data.image }]}>
+      <div class="recipe-heading-panel">
+        {(data.categories.length > 0 || data.favorite) && (
+          <div class="recipe-kicker">
+            {data.categories.map((category) => (
+              <a class="eyebrow" href={`/search/?category=${encodeURIComponent(category)}`}>{category}</a>
+            ))}
+            {data.favorite && <span class="favorite-badge"><Icon name="star" /> Favorite</span>}
           </div>
         )}
-      </header>
+        <h1>{data.title}</h1>
+        {data.description && <p class="recipe-description">{data.description}</p>}
+        <RecipeMeta
+          prepMinutes={data.prep_minutes}
+          cookMinutes={data.cook_minutes}
+          totalMinutes={data.total_minutes}
+          servings={data.servings}
+          difficulty={data.difficulty}
+        />
+        <div class="actions">
+          <a class="button" href="#recipe-body">Jump to recipe <Icon name="down" /></a>
+          <button class="button button--quiet" type="button" data-print hidden><Icon name="print" /> Print</button>
+        </div>
+      </div>
+      {data.image && (
+        <figure class="recipe-hero">
+          <Image
+            src={data.image}
+            alt={data.title}
+            widths={[640, 960, 1280]}
+            sizes="(max-width: 52rem) 90vw, (max-width: 83rem) 44vw, 37rem"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </figure>
+      )}
+    </header>
 
+    <div id="recipe-body">
+      {sections.length > 1 && (
+        <nav class="section-links" aria-label="Recipe sections">
+          {sections.map(({ slug, text }) => <a href={`#${encodeURIComponent(slug)}`}>{text}</a>)}
+        </nav>
+      )}
       <div class="recipe-content">
         <Content />
       </div>
-    </article>
-  </div>
+    </div>
+
+    {(data.tags.length > 0 || sourceLabel) && (
+      <footer class="recipe-taxonomy">
+        {data.tags.length > 0 && (
+          <p class="recipe-tags">
+            <span>Tags:</span>
+            {data.tags.map((tag) => <a href={`/search/?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}
+          </p>
+        )}
+        {sourceLabel && (
+          <p class="recipe-source">
+            Source: {data.source?.url ? <a class="source-link" href={data.source.url}>{sourceLabel}</a> : sourceLabel}
+          </p>
+        )}
+      </footer>
+    )}
+  </article>
+
+  <script>
+    const print = document.querySelector<HTMLButtonElement>('[data-print]');
+    if (print) {
+      print.hidden = false;
+      print.addEventListener('click', () => window.print());
+    }
+
+    // Enhance conventional ingredient lists without re-parsing Markdown. Freeform
+    // recipes, nested lists, links and authored task lists keep their native markup.
+    const content = document.querySelector<HTMLElement>('.recipe-content');
+    const isIngredients = (el: Element) => el.matches('h2') && /ingredients$/i.test(el.textContent?.trim() ?? '');
+    if (content) {
+      let ingredients = false;
+      for (const block of content.children) {
+        if (block.matches('h1, h2')) ingredients = isIngredients(block);
+        if (!ingredients || !block.matches('ul')) continue;
+        block.setAttribute('role', 'list');
+        for (const item of block.querySelectorAll(':scope > li')) {
+          if (!item.textContent?.trim() || item.querySelector('a, button, input, select, textarea, ul, ol, p, pre')) continue;
+          const label = document.createElement('label');
+          const checkbox = document.createElement('input');
+          const text = document.createElement('span');
+          checkbox.type = 'checkbox';
+          label.className = 'ingredient';
+          text.append(...item.childNodes);
+          label.append(checkbox, text);
+          item.append(label);
+        }
+      }
+
+      // Keep a leading Equipment section with the ingredients, not the method.
+      const sections = [...content.children].filter((el) => el.matches('h1, h2'));
+      const first = sections[0];
+      const equipment = first?.matches('h2') && /^equipment$/i.test(first.textContent?.trim() ?? '');
+      const suppliesStart = sections[equipment ? 1 : 0];
+      const method = sections.slice(equipment ? 1 : 0).find((el) => !isIngredients(el));
+      if (content.firstElementChild === first && suppliesStart && isIngredients(suppliesStart) && method) {
+        const supplies = document.createElement('div');
+        const instructions = document.createElement('div');
+        const nodes = [...content.childNodes];
+        const split = nodes.indexOf(method);
+        supplies.append(...nodes.slice(0, split));
+        instructions.append(...nodes.slice(split));
+        content.append(supplies, instructions);
+        content.classList.add('recipe-content--columns');
+      }
+    }
+  </script>
 </BaseLayout>

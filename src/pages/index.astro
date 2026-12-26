@@ -1,36 +1,95 @@
 ---
+import Icon from '../components/Icon.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import SearchForm from '../components/SearchForm.astro';
+import Sprig from '../components/Sprig.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { instanceConfig } from '../lib/instance-config';
 import { getPublishedRecipes } from '../lib/recipes';
 
 const recipes = await getPublishedRecipes();
-const recipeCount = `${recipes.length} published ${recipes.length === 1 ? 'recipe' : 'recipes'}`;
+const counts = new Map<string, number>();
+for (const { data } of recipes) {
+  for (const category of new Set(data.categories)) {
+    counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
+}
+// Keep the index to one short row; search offers the full taxonomy.
+const categories = [...counts]
+  .filter(([, count]) => count < recipes.length)
+  .sort(([a, n], [b, m]) => m - n || a.localeCompare(b, 'en'))
+  .slice(0, 5);
 ---
 
-<BaseLayout
-  title={instanceConfig.title}
-  description={instanceConfig.description}
-  showHeaderSearch={false}
->
-  <section class="home-intro" aria-labelledby="home-title">
-    <h1 id="home-title">Everything worth making</h1>
-    <p>Pick a recipe, get cooking, and keep the screen clutter out of the kitchen.</p>
-  </section>
-
-  <section class="home-search" aria-label="Find a recipe">
+<BaseLayout title={instanceConfig.title} description={instanceConfig.description} mainClass="recipe-index">
+  <div class="index-heading">
+    <h1>Recipe index <Sprig /></h1>
     <SearchForm id="home-search" variant="home" />
-  </section>
+  </div>
 
-  <section aria-labelledby="recipes-heading">
-    <div class="collection-heading">
-      <h2 id="recipes-heading">All recipes</h2>
-      <p class="recipe-count">{recipeCount}</p>
-    </div>
+  <div class="collection-tools">
+    {categories.length ? (
+      <form class="category-tabs" action="/search/" method="get" aria-label="Browse by category">
+        <button type="submit" formaction="/" aria-pressed="true">All recipes <span>{recipes.length}</span></button>
+        {categories.map(([category, count]) => (
+          <button type="submit" name="category" value={category} aria-pressed="false">
+            <span class="category-name">{category}</span> <span>{count}</span>
+          </button>
+        ))}
+        {counts.size > categories.length && <a class="nav-link" href="/search/">All filters</a>}
+      </form>
+    ) : (
+      <p class="recipe-count">{recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}</p>
+    )}
+    {recipes.length > 1 && (
+      <fieldset class="view-picker">
+        <legend class="visually-hidden">Recipe layout</legend>
+        <label title="Grid view">
+          <input class="visually-hidden" type="radio" name="view" value="grid" checked />
+          <Icon name="grid" /><span class="visually-hidden">Grid view</span>
+        </label>
+        <label title="List view">
+          <input class="visually-hidden" type="radio" name="view" value="list" />
+          <Icon name="list" /><span class="visually-hidden">List view</span>
+        </label>
+      </fieldset>
+    )}
+  </div>
 
-    <div class="recipe-grid">
-      {recipes.map((recipe) => <RecipeCard recipe={recipe} />)}
-    </div>
-  </section>
+  <div class="recipe-grid">
+    {recipes.map((recipe, index) => <RecipeCard recipe={recipe} priority={index === 0} />)}
+  </div>
+
+  <script>
+    // Without JS the category buttons are ordinary GET submissions to search.
+    const categories = document.querySelector<HTMLFormElement>('.category-tabs');
+    if (categories) {
+      const tabs = [...categories.querySelectorAll('button')];
+      const recipes = [...document.querySelectorAll<HTMLElement>('.recipe-card')].map((card) => ({
+        card,
+        categories: JSON.parse(card.dataset.categories!) as string[],
+      }));
+
+      const selectCategory = () => {
+        const requested = new URLSearchParams(window.location.search).get('category');
+        const current = tabs.find((tab) => tab.value === requested) ?? tabs[0];
+        for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab === current));
+        for (const recipe of recipes) {
+          recipe.card.hidden = Boolean(current.value) && !recipe.categories.includes(current.value);
+        }
+      };
+
+      categories.addEventListener('submit', (event) => {
+        if (!(event.submitter instanceof HTMLButtonElement)) return;
+        event.preventDefault();
+        const url = new URL(window.location.href);
+        if (event.submitter.value) url.searchParams.set('category', event.submitter.value);
+        else url.searchParams.delete('category');
+        if (url.href !== window.location.href) window.history.pushState(null, '', url);
+        selectCategory();
+      });
+      window.addEventListener('popstate', selectCategory);
+      selectCategory();
+    }
+  </script>
 </BaseLayout>

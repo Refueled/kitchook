@@ -1,4 +1,5 @@
 ---
+import Sprig from '../components/Sprig.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { instanceConfig } from '../lib/instance-config';
 ---
@@ -10,9 +11,13 @@ import { instanceConfig } from '../lib/instance-config';
   mainClass="not-found"
 >
   <section class="not-found__content" aria-labelledby="not-found-title">
-    <p class="not-found__eyebrow">404</p>
+    <Sprig />
+    <p class="eyebrow">404 &middot; Page not found</p>
     <h1 id="not-found-title">That recipe is not on the counter.</h1>
-    <p>Check the address, or return to the cookbook and find something worth making.</p>
-    <a class="search-form__button" href="/">Back to all recipes</a>
+    <p>Check the address or look for the recipe in the cookbook.</p>
+    <div class="actions">
+      <a class="button" href="/">Back to all recipes</a>
+      <a class="nav-link" href="/search/">Search recipes</a>
+    </div>
   </section>
 </BaseLayout>

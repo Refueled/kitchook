@@ -1,0 +1,39 @@
+/* Reader-only colors and typography. Keep the shared wordmark, fonts and focus contract. */
+:root.cookbook {
+  --paper: #faf8f2;
+  --ink: #202f28;
+  --pine: #174d3b;
+  --pine-hover: #103c2d;
+  --on-pine: #fffef8;
+  --sage: #e1ecdf;
+  --apricot: #f5b989;
+  --apricot-ink: #a24924;
+  --muted: #59675f;
+  --line: #dcded3;
+  --control-line: #c0c8bc;
+  --surface: #fffefa;
+  --linen: #f1e9dc;
+  --clay: #f4e1d2;
+  --editorial: Georgia, 'Times New Roman', serif;
+  --radius: 0.4rem;
+  --content-width: 75rem;
+  --gutter: clamp(1.125rem, 5vw, 4rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root.cookbook {
+    --paper: #151e1a;
+    --ink: #f3f1e8;
+    --pine: #a4d9bc;
+    --pine-hover: #c3e9cf;
+    --on-pine: #10291e;
+    --sage: #2b4235;
+    --apricot-ink: var(--apricot);
+    --muted: #b7c4b9;
+    --line: #35433b;
+    --control-line: #57695d;
+    --surface: #1e2a24;
+    --linen: #35352b;
+    --clay: #3c2f27;
+  }
+}

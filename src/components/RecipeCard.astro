@@ -1,37 +1,43 @@
 ---
 import { Image } from 'astro:assets';
 import type { RecipeEntry } from '../lib/recipes';
+import Icon from './Icon.astro';
+import KitchenStudy from './KitchenStudy.astro';
 import RecipeMeta from './RecipeMeta.astro';
 
 interface Props {
   recipe: RecipeEntry;
+  priority?: boolean;
 }
 
-const { recipe } = Astro.props;
+const { recipe, priority = false } = Astro.props;
 const { data } = recipe;
+const classification = [...new Set([...data.categories, ...data.cuisine])].join(' · ');
 ---
 
-<article class="recipe-card">
+<article class="recipe-card" data-categories={JSON.stringify(data.categories)}>
   <a class="recipe-card__link" href={`/recipes/${recipe.id}/`}>
-    <div class:list={["recipe-card__media", { "recipe-card__media--fallback": !data.image }]}>
+    <div class="recipe-card__media">
       {data.image ? (
         <Image
           src={data.image}
           alt=""
-          widths={[480, 720]}
-          sizes="(max-width: 42rem) calc(100vw - 2rem), (max-width: 72rem) 50vw, 24rem"
-          loading="lazy"
+          widths={[480, 720, 960]}
+          sizes="(max-width: 40rem) 90vw, (max-width: 62rem) 44vw, (max-width: 83rem) 29vw, 24rem"
+          loading={priority ? 'eager' : 'lazy'}
         />
       ) : (
-        <span class="recipe-card__fallback-copy" aria-hidden="true">
-          Make.<br />Eat.<br />Repeat.
-        </span>
+        <KitchenStudy slug={recipe.id} />
       )}
     </div>
-
     <div class="recipe-card__body">
-      {data.favorite && <span class="favorite-badge">★ Favorite</span>}
-      <h3>{data.title}</h3>
+      {(classification || data.favorite) && (
+        <div class="recipe-kicker">
+          {classification && <span class="eyebrow">{classification}</span>}
+          {data.favorite && <span class="favorite-badge"><Icon name="star" /> Favorite</span>}
+        </div>
+      )}
+      <h2>{data.title}</h2>
       {data.description && <p class="recipe-card__description">{data.description}</p>}
       <RecipeMeta
         variant="card"
@@ -41,7 +47,6 @@ const { data } = recipe;
         servings={data.servings}
         difficulty={data.difficulty}
       />
-      <span class="recipe-card__cta">Cook this <span aria-hidden="true">→</span></span>
     </div>
   </a>
 </article>

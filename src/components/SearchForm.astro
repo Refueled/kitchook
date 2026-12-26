@@ -1,4 +1,6 @@
 ---
+import Icon from './Icon.astro';
+
 type Variant = 'home' | 'header' | 'page';
 
 interface Props {
@@ -13,7 +15,7 @@ const {
   id,
   variant = 'home',
   label = 'Search recipes',
-  placeholder = 'Search titles, ingredients, tags…',
+  placeholder = 'Name or ingredient',
   interactive = false,
 } = Astro.props;
 const inputId = `${id}-query`;
@@ -28,10 +30,10 @@ const inputId = `${id}-query`;
   autocomplete={interactive ? 'off' : undefined}
   data-recipe-search={interactive ? '' : undefined}
 >
-  <label class:list={["search-form__label", { "visually-hidden": variant === 'header' }]} for={inputId}>
-    {label}
-  </label>
+  <slot name="heading" />
   <div class="search-form__row">
+    <label class="visually-hidden" for={inputId}>{label}</label>
+    <Icon name="search" />
     <input
       id={inputId}
       class="search-form__input"
@@ -44,7 +46,7 @@ const inputId = `${id}-query`;
       aria-controls={interactive ? `${id}-results` : undefined}
       data-search-query={interactive ? '' : undefined}
     />
-    <button class="search-form__button" type="submit">Search</button>
+    <button class="button search-form__button" type="submit">Search</button>
   </div>
   <slot />
 </form>

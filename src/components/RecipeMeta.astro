@@ -1,4 +1,6 @@
 ---
+import Icon from './Icon.astro';
+
 type Variant = 'card' | 'detail';
 type Difficulty = 'easy' | 'medium' | 'hard';
 
@@ -21,7 +23,7 @@ const {
 } = Astro.props;
 
 const formatMinutes = (minutes: number) => `${minutes} min`;
-const items: Array<{ label: string; value: string; kind?: string }> = [];
+const items: Array<{ label: string; value: string; kind?: 'servings' | 'difficulty' }> = [];
 
 if (variant === 'detail') {
   if (prepMinutes !== undefined) items.push({ label: 'Prep', value: formatMinutes(prepMinutes) });
@@ -35,7 +37,7 @@ if (variant === 'detail') {
 }
 
 if (servings !== undefined) {
-  items.push({ label: variant === 'card' ? 'Serves' : 'Servings', value: String(servings) });
+  items.push({ label: variant === 'card' && typeof servings === 'number' ? 'Serves' : 'Servings', value: String(servings), kind: 'servings' });
 }
 if (difficulty) items.push({ label: 'Difficulty', value: difficulty, kind: 'difficulty' });
 ---
@@ -44,7 +46,10 @@ if (difficulty) items.push({ label: 'Difficulty', value: difficulty, kind: 'diff
   <dl class:list={["recipe-meta", `recipe-meta--${variant}`]}>
     {items.map((item) => (
       <div class="recipe-meta__item">
-        <dt>{item.label}</dt>
+        <dt>
+          {variant === 'card' && <Icon name={item.kind ?? 'clock'} />}
+          <span class:list={{ 'visually-hidden': variant === 'card' && !['Prep', 'Cook', 'Serves'].includes(item.label) }}>{item.label}</span>
+        </dt>
         <dd class:list={{ "recipe-meta__difficulty": item.kind === 'difficulty' }}>{item.value}</dd>
       </div>
     ))}
